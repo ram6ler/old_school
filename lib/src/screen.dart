@@ -1,8 +1,8 @@
-import "dart:js_interop";
-import "dart:typed_data" show Uint32List;
-import "dart:math" show min, max;
-import "package:web/web.dart" as web;
-import "sprite.dart" show Sprite, Mode, SpriteSize;
+import 'dart:js_interop';
+import 'dart:typed_data' show Uint32List;
+import 'dart:math' show min, max;
+import 'package:web/web.dart' as web;
+import 'sprite.dart' show Sprite, Mode, SpriteSize;
 
 /// A screen class that maps pixels to a wrapped canvas element, keeps track
 /// of which pixels have been set, and defines procedures for drawing shapes,
@@ -24,7 +24,7 @@ class Screen {
           ..width = widthInPixels * pixelWidth
           ..height = heightInPixels * pixelHeight,
         _data = [
-          for (var _ = 0; _ < heightInPixels; _++)
+          for (final _ in Iterable.generate(heightInPixels))
             Uint32List(widthInPixels ~/ 32 + 1)
         ],
         _documentHasFocus = true {
@@ -38,8 +38,8 @@ class Screen {
 
     _canvas
       ..tabIndex = -1
-      ..style.display = "block"
-      ..style.outline = "none"
+      ..style.display = 'block'
+      ..style.outline = 'none'
       ..context2D.imageSmoothingEnabled = false
       ..onfocus = (() {
         focus();
@@ -49,13 +49,13 @@ class Screen {
       }).toJS;
 
     container
-      ..style.display = "flex"
-      ..style.alignItems = "flex-start"
-      ..style.padding = "0"
-      ..style.margin = "0"
-      ..style.width = "fit-content"
-      ..style.height = "fit-content"
-      ..style.background = "gray"
+      ..style.display = 'flex'
+      ..style.alignItems = 'flex-start'
+      ..style.padding = '0'
+      ..style.margin = '0'
+      ..style.width = 'fit-content'
+      ..style.height = 'fit-content'
+      ..style.background = 'gray'
       ..appendChild(_canvas);
 
     clear();
@@ -249,16 +249,14 @@ class Screen {
   }
 
   /// Returns the color of the pixel at row `pixelRow` column `pixelColumn`.
-  String getPixelColor(int pixelRow, int pixelColumn) =>
-      "#" +
-      [
+  String getPixelColor(int pixelRow, int pixelColumn) => '#${[
         for (final value in _canvas.context2D
             .getImageData(
                 pixelColumn * pixelWidth, pixelRow * pixelHeight, 1, 1)
             .data
             .toDart)
-          value.toRadixString(16).padLeft(2, "0")
-      ].join("");
+          value.toRadixString(16).padLeft(2, '0')
+      ].join('')}';
 
   /// A horizontal reflection of the bits in `datum`.
   int _reflect(int datum, int bits) {
@@ -597,7 +595,7 @@ class Screen {
   /// Gives focus to the screen.
   void focus() {
     _canvas
-      ..style.opacity = "1.0"
+      ..style.opacity = '1.0'
       ..focus();
   }
 
@@ -605,7 +603,7 @@ class Screen {
   void blur() {
     if (isInteractive) {
       _canvas
-        ..style.opacity = "0.5"
+        ..style.opacity = '0.5'
         ..blur();
     }
   }

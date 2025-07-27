@@ -1,5 +1,5 @@
-import "package:web/web.dart" as web;
-import "package:old_school/old_school.dart";
+import 'package:web/web.dart' as web;
+import 'package:old_school/old_school.dart';
 
 void main() {
   final wizard = Sprite(
@@ -23,7 +23,7 @@ void main() {
               0x362C,
               0x0C60,
             ],
-            color: "rgb(155,76,164)",
+            color: 'rgb(155,76,164)',
           ),
           Layer(
             data: [
@@ -37,7 +37,7 @@ void main() {
               0x0000,
               0x0360,
             ],
-            color: "#333",
+            color: '#333',
           ),
           Layer(
             data: [
@@ -58,7 +58,7 @@ void main() {
               0x01C0,
               0x0380,
             ],
-            color: "#999",
+            color: '#999',
           ),
           Layer(
             data: [
@@ -76,7 +76,7 @@ void main() {
               0x300C,
               0x300C,
             ],
-            color: "rgb(247,194,130)",
+            color: 'rgb(247,194,130)',
           )
         ],
         spriteSize: SpriteSize.b16,
@@ -87,9 +87,9 @@ void main() {
         widthInPixels: 160,
         pixelWidth: 3,
         pixelHeight: 3,
-        backgroundColor: "black",
-        defaultColor: "white",
-        container: web.document.getElementById("sprites")! as web.HTMLElement,
+        backgroundColor: 'black',
+        defaultColor: 'white',
+        container: web.document.getElementById('sprites')! as web.HTMLElement,
       );
 
   for (var i = 0; i < 25; i++) {

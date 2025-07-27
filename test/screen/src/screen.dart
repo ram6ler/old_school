@@ -1,24 +1,24 @@
-import "dart:math" show Random;
-import "package:web/web.dart" as web;
-import "package:old_school/old_school.dart";
+import 'dart:math' show Random;
+import 'package:web/web.dart' as web;
+import 'package:old_school/old_school.dart';
 
 void main() {
   final rand = Random(),
-      container = web.document.getElementById("screen")! as web.HTMLDivElement,
+      container = web.document.getElementById('screen')! as web.HTMLDivElement,
       width = 250,
       height = 250,
       screen = Screen(
         isInteractive: false,
         widthInPixels: width,
         heightInPixels: height,
-        backgroundColor: "black",
-        defaultColor: "lime",
+        backgroundColor: 'black',
+        defaultColor: 'lime',
         pixelWidth: 3,
         pixelHeight: 3,
         container: container,
       );
 
-  for (var _ = 0; _ < 10000; _++) {
+  for (final _ in Iterable.generate(10_000)) {
     screen.setPixelOn(
         pixelRow: rand.nextInt(height), pixelColumn: rand.nextInt(width));
   }
@@ -214,16 +214,16 @@ void main() {
     0x07E0, // .....******.....
   ];
 
-  for (var _ = 0; _ < 100; _++) {
+  for (final _ in Iterable.generate(100)) {
     screen.poke16Bit(
       position: (rand.nextInt(height), rand.nextInt(width)),
       data: face,
-      color: ["yellow", "white", "pink", "orange"][rand.nextInt(4)],
+      color: ['yellow', 'white', 'pink', 'orange'][rand.nextInt(4)],
       mode: Mode.replace,
     );
   }
 
-  for (var _ = 0; _ < 100; _++) {
+  for (final _ in Iterable.generate(100)) {
     screen.circle(
         center: (rand.nextInt(height), rand.nextInt(width)),
         radius: rand.nextInt(20) + 10);

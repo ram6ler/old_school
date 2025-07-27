@@ -1,13 +1,13 @@
-import "package:old_school/old_school.dart";
-import "package:web/web.dart" as web;
+import 'package:old_school/old_school.dart';
+import 'package:web/web.dart' as web;
 
 void main() async {
-  print("hello");
+  print('hello');
   final terminal = Terminal(
         rows: 28,
         columns: 24,
         container:
-            web.document.getElementById("pixel_modes")! as web.HTMLElement,
+            web.document.getElementById('pixel_modes')! as web.HTMLElement,
         isInteractive: true,
         whenMouseIsClicked: (t, d) {
           print(d);
@@ -36,15 +36,15 @@ void main() async {
         0x1818, // ...**......**...
         0x07E0, // .....******.....
       ],
-      sourceColor = "lightblue",
+      sourceColor = 'lightblue',
       destination = [
-        ...[for (var _ = 0; _ < 8; _++) 0x00FF],
-        ...[for (var _ = 0; _ < 8; _++) 0xFF00],
+        ...[for (final _ in Iterable.generate(8)) 0x00FF],
+        ...[for (final _ in Iterable.generate(8)) 0xFF00],
       ],
-      destinationColor = "white";
+      destinationColor = 'white';
 
   terminal
-    ..output(" source     destination")
+    ..output(' source     destination')
     ..screen.poke16Bit(
       position: (8, 8),
       data: source,
@@ -57,7 +57,7 @@ void main() async {
       mode: Mode.replace,
       color: destinationColor,
     )
-    ..output(" replace    over", row: 4)
+    ..output(' replace    over', row: 4)
     ..screen.poke16Bit(
       position: (48, 8),
       data: destination,
@@ -82,7 +82,7 @@ void main() async {
       mode: Mode.over,
       color: sourceColor,
     )
-    ..output(" under      stain", row: 8)
+    ..output(' under      stain', row: 8)
     ..screen.poke16Bit(
       position: (88, 8),
       data: destination,
@@ -107,7 +107,7 @@ void main() async {
       mode: Mode.stain,
       color: sourceColor,
     )
-    ..output(" delete     maskS", row: 12)
+    ..output(' delete     maskS', row: 12)
     ..screen.poke16Bit(
       position: (128, 8),
       data: destination,
@@ -132,7 +132,7 @@ void main() async {
       mode: Mode.maskSource,
       color: sourceColor,
     )
-    ..output(" maskD      inverse", row: 16)
+    ..output(' maskD      inverse', row: 16)
     ..screen.poke16Bit(
       position: (168, 8),
       data: destination,

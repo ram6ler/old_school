@@ -1,11 +1,11 @@
-import "package:web/web.dart" as web;
+import 'package:web/web.dart' as web;
 import 'package:old_school/old_school.dart';
 
-main() async {
+Future<void> main() async {
   final terminal = Terminal(
         rows: 20,
         columns: 20,
-        container: web.document.getElementById("smile")! as web.HTMLElement,
+        container: web.document.getElementById('smile')! as web.HTMLElement,
         rowGap: 0,
       ),
       smile = [
@@ -28,7 +28,7 @@ main() async {
         0x07E0, // .....******.....
       ];
   for (var i = 0; i < 100; i += 2) {
-    final color = ["pink", "skyblue", "yellow"][i % 3],
+    final color = ['pink', 'skyblue', 'yellow'][i % 3],
         pixelRow = (i ~/ 10) * 16,
         pixelColumn = (i % 10 + (i % 4) ~/ 2) * 16;
     terminal.screen.poke16Bit(

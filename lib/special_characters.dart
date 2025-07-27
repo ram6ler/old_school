@@ -1,245 +1,245 @@
 /// Character: ▀
-const upperHalfBlock = "▀";
+const upperHalfBlock = '▀';
 
 /// Character: ▐
-const rightHalfBlock = "▐";
+const rightHalfBlock = '▐';
 
 /// Character: ▄
-const lowerHalfBlock = "▄";
+const lowerHalfBlock = '▄';
 
 /// Character: █
-const fullBlock = "█";
+const fullBlock = '█';
 
 /// Character: ▌
-const leftHalfBlock = "▌";
+const leftHalfBlock = '▌';
 
 /// Character: ─
-const horizontal = "─";
+const horizontal = '─';
 
 /// Character: ┐
-const downLeft = "┐";
+const downLeft = '┐';
 
 /// Character: ═
-const doubleHorizontal = "═";
+const doubleHorizontal = '═';
 
 /// Character: ╠
-const doubleVerticalRight = "╠";
+const doubleVerticalRight = '╠';
 
 /// Character: ║
-const doubleVertical = "║";
+const doubleVertical = '║';
 
 /// Character: ╡
-const verticalSingleLeftDouble = "╡";
+const verticalSingleLeftDouble = '╡';
 
 /// Character: │
-const vertical = "│";
+const vertical = '│';
 
 /// Character: ╒
-const downSingleRightDouble = "╒";
+const downSingleRightDouble = '╒';
 
 /// Character: ╢
-const verticalDoubleLeftSingle = "╢";
+const verticalDoubleLeftSingle = '╢';
 
 /// Character: ╓
-const downDoubleRightSingle = "╓";
+const downDoubleRightSingle = '╓';
 
 /// Character: ╣
-const doubleVerticalLeft = "╣";
+const doubleVerticalLeft = '╣';
 
 /// Character: └
-const upRight = "└";
+const upRight = '└';
 
 /// Character: ┤
-const verticalLeft = "┤";
+const verticalLeft = '┤';
 
 /// Character: ┴
-const upHorizontal = "┴";
+const upHorizontal = '┴';
 
 /// Character: ╔
-const doubleDownRight = "╔";
+const doubleDownRight = '╔';
 
 /// Character: ╤
-const downSingleHorizontalDouble = "╤";
+const downSingleHorizontalDouble = '╤';
 
 /// Character: ╕
-const downSingleLeftDouble = "╕";
+const downSingleLeftDouble = '╕';
 
 /// Character: ╥
-const downDoubleHorizontalSingle = "╥";
+const downDoubleHorizontalSingle = '╥';
 
 /// Character: ╖
-const downDoubleLeftSingle = "╖";
+const downDoubleLeftSingle = '╖';
 
 /// Character: ╦
-const doubleDownHorizontal = "╦";
+const doubleDownHorizontal = '╦';
 
 /// Character: ╗
-const doubleDownLeft = "╗";
+const doubleDownLeft = '╗';
 
 /// Character: ╧
-const upSingleHorizontalDouble = "╧";
+const upSingleHorizontalDouble = '╧';
 
 /// Character: ┘
-const upLeft = "┘";
+const upLeft = '┘';
 
 /// Character: ╘
-const upSingleRightDouble = "╘";
+const upSingleRightDouble = '╘';
 
 /// Character: ╨
-const upDoubleHorizontalSingle = "╨";
+const upDoubleHorizontalSingle = '╨';
 
 /// Character: ╙
-const upDoubleRightSingle = "╙";
+const upDoubleRightSingle = '╙';
 
 /// Character: ╩
-const doubleUpHorizontal = "╩";
+const doubleUpHorizontal = '╩';
 
 /// Character: ╚
-const doubleUpRight = "╚";
+const doubleUpRight = '╚';
 
 /// Character: ╪
-const verticalSingleHorizontalDouble = "╪";
+const verticalSingleHorizontalDouble = '╪';
 
 /// Character: ╛
-const upSingleLeftDouble = "╛";
+const upSingleLeftDouble = '╛';
 
 /// Character: ╫
-const verticalDoubleHorizontalSingle = "╫";
+const verticalDoubleHorizontalSingle = '╫';
 
 /// Character: ┌
-const downRight = "┌";
+const downRight = '┌';
 
 /// Character: ├
-const verticalRight = "├";
+const verticalRight = '├';
 
 /// Character: ┬
-const downHorizontal = "┬";
+const downHorizontal = '┬';
 
 /// Character: ┼
-const verticalHorizontal = "┼";
+const verticalHorizontal = '┼';
 
 /// Character: ╜
-const upDoubleLeftSingle = "╜";
+const upDoubleLeftSingle = '╜';
 
 /// Character: ╬
-const doubleVerticalHorizontal = "╬";
+const doubleVerticalHorizontal = '╬';
 
 /// Character: ╝
-const doubleUpLeft = "╝";
+const doubleUpLeft = '╝';
 
 /// Character: ╞
-const verticalSingleRightDouble = "╞";
+const verticalSingleRightDouble = '╞';
 
 /// Character: ╟
-const verticalDoubleRightSingle = "╟";
+const verticalDoubleRightSingle = '╟';
 
 /// Character: ◙
-const inverseWhiteCircle = "◙";
+const inverseWhiteCircle = '◙';
 
 /// Character: ○
-const whiteCircle = "○";
+const whiteCircle = '○';
 
 /// Character: ☺
-const smileyFace = "☺";
+const smileyFace = '☺';
 
 /// Character: ☻
-const smileyFaceFilled = "☻";
+const smileyFaceFilled = '☻';
 
 /// Character: ♥
-const heart = "♥";
+const heart = '♥';
 
 /// Character: ♦
-const diamond = "♦";
+const diamond = '♦';
 
 /// Character: ♣
-const club = "♣";
+const club = '♣';
 
 /// Character: ♠
-const spade = "♠";
+const spade = '♠';
 
 /// Character: •
-const dot = "•";
+const dot = '•';
 
 /// Character: ◘
-const inverseDot = "◘";
+const inverseDot = '◘';
 
 /// Character: ○
-const circle = "○";
+const circle = '○';
 
 /// Character: ◙
-const inverseCircle = "◙";
+const inverseCircle = '◙';
 
 /// Character: ♂
-const male = "♂";
+const male = '♂';
 
 /// Character: ♀
-const female = "♀";
+const female = '♀';
 
 /// Character: ♪
-const musicalNote = "♪";
+const musicalNote = '♪';
 
 /// Character: ♫
-const musicalNotes = "♫";
+const musicalNotes = '♫';
 
 /// Character: ☼
-const star = "☼";
+const star = '☼';
 
 /// Character: ►
-const rightPointer = "►";
+const rightPointer = '►';
 
 /// Character: ◄
-const leftPointer = "◄";
+const leftPointer = '◄';
 
 /// Character: ↕
-const upDownArrow = "↕";
+const upDownArrow = '↕';
 
 /// Character: ‼
-const doubleExclamation = "‼";
+const doubleExclamation = '‼';
 
 /// Character: ¶
-const pilcrow = "¶";
+const pilcrow = '¶';
 
 /// Character: §
-const section = "§";
+const section = '§';
 
 /// Character: ▬
-const rectangle = "▬";
+const rectangle = '▬';
 
 /// Character: ↨
-const verticalArrow = "↨";
+const verticalArrow = '↨';
 
 /// Character: ↑
-const upArrow = "↑";
+const upArrow = '↑';
 
 /// Character: ↓
-const downArrow = "↓";
+const downArrow = '↓';
 
 /// Character: →
-const rightArrow = "→";
+const rightArrow = '→';
 
 /// Character: ←
-const leftArrow = "←";
+const leftArrow = '←';
 
 /// Character: ∟
-const rightAngle = "∟";
+const rightAngle = '∟';
 
 /// Character: ↔
-const leftRightArrow = "↔";
+const leftRightArrow = '↔';
 
 /// Character: ▲
-const upPointer = "▲";
+const upPointer = '▲';
 
 /// Character: ▼
-const downPointer = "▼";
+const downPointer = '▼';
 
 /// Character: ░
-const lightBlock = "░";
+const lightBlock = '░';
 
 /// Character: ▒
-const mediumBlock = "▒";
+const mediumBlock = '▒';
 
 /// Character: ▓
-const darkBlock = "▓";
+const darkBlock = '▓';
 
 /// Character: ■
-const squareFilled = "■";
+const squareFilled = '■';

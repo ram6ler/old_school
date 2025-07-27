@@ -1,12 +1,13 @@
-import "dart:async" show StreamController, Timer;
-import "dart:js_interop";
-import "package:web/web.dart" as web;
-import "package:old_school/pixel_fonts/oak.dart" as Font;
-import "screen.dart";
-import "position.dart";
-import "cell.dart";
-import "key_data.dart";
-import "mouse_data.dart";
+import 'dart:async' show StreamController, Timer;
+import 'dart:js_interop';
+import 'package:web/web.dart' as web;
+import 'package:old_school/pixel_fonts/oak.dart' as font;
+import 'exceptions.dart' show TerminalInputException;
+import 'screen.dart';
+import 'position.dart';
+import 'cell.dart';
+import 'key_data.dart';
+import 'mouse_data.dart';
 
 /// The state of a terminal.
 ///
@@ -24,7 +25,7 @@ enum State {
   ready,
   awaitingKey,
   awaitingString,
-  awaitingMouseClick;
+  awaitingMouseClick,
 }
 
 /// An old school terminal that can be displayed in an html document.
@@ -35,8 +36,8 @@ class Terminal {
     required this.container,
     this.rowGap = 2,
     this.scrolls = true,
-    this.defaultColor = "white",
-    this.backgroundColor = "black",
+    this.defaultColor = 'white',
+    this.backgroundColor = 'black',
     this.isInteractive = true,
     int pixelWidth = 2,
     int pixelHeight = 2,
@@ -57,7 +58,7 @@ class Terminal {
           defaultColor: defaultColor,
           container: container,
         ),
-        _fontData = fontData ?? Font.data,
+        _fontData = fontData ?? font.data,
         _cells = [
           for (var r = 0; r < rows; r++)
             [
@@ -66,7 +67,7 @@ class Terminal {
                   row: r,
                   column: c,
                   color: defaultColor,
-                  character: " ",
+                  character: ' ',
                 )
             ]
         ],
@@ -112,7 +113,7 @@ class Terminal {
         final keyCode = event.keyCode, character = event.key;
         return KeyboardData(
           keyCode: keyCode,
-          key: character.length > 1 ? "" : character,
+          key: character.length > 1 ? '' : character,
         );
       }
 
@@ -124,7 +125,7 @@ class Terminal {
               row: position.row,
               column: position.column,
             )
-        ].join("");
+        ].join('');
       }
 
       container
@@ -166,7 +167,7 @@ class Terminal {
                 case web.KeyCode.BACKSPACE:
                   if (currentPosition.index > _startPosition.index) {
                     currentPosition.index--;
-                    output(" ", newLineAfter: false);
+                    output(' ', newLineAfter: false);
                     currentPosition.index--;
                   }
                 case _:
@@ -280,7 +281,7 @@ class Terminal {
   State _state;
 
   /// The data for each cell in the terminal.
-  List<List<Cell>> _cells;
+  final List<List<Cell>> _cells;
 
   /// Whether the terminal has focus.
   bool get hasFocus => screen.hasFocus;
@@ -429,7 +430,7 @@ class Terminal {
     }
     for (var c = 0; c < columns; c++) {
       _cells[rows - 1][c]
-        ..character = " "
+        ..character = ' '
         ..color = defaultColor;
     }
     screen.shiftUp(8 + rowGap);
@@ -451,7 +452,7 @@ class Terminal {
       ..row = row
       ..column = column;
     color = color ?? defaultColor;
-    for (final character in text.split("")) {
+    for (final character in text.split('')) {
       (row, column) = (currentPosition.row, currentPosition.column);
       final cell = _cells[row][column];
       cell
@@ -473,43 +474,50 @@ class Terminal {
   /// Clears the terminal over the region defined by `rectangle` if set;
   /// otherwise clears the whole terminal.
   void clear({
-    int topRow = 0,
-    int leftColumn = 0,
-    int? columnsWidth,
-    int? rowsHeight,
+    int row = 0,
+    int column = 0,
+    int? width,
+    int? height,
   }) {
-    columnsWidth = columnsWidth ?? columns - leftColumn;
-    rowsHeight = rowsHeight ?? rows - topRow;
-    final bottom = topRow + rowsHeight, right = leftColumn + columnsWidth;
-    for (var r = topRow; r < bottom; r++) {
-      for (var c = leftColumn; c < right; c++) {
+    width = width ?? columns - column;
+    height = height ?? rows - row;
+    final bottom = row + height, right = column + width;
+    for (var r = row; r < bottom; r++) {
+      for (var c = column; c < right; c++) {
         _cells[r][c]
-          ..character = " "
+          ..character = ' '
           ..color = defaultColor;
       }
     }
     screen.clear(
-      pixelTop: topRow * (8 + rowGap),
-      pixelLeft: leftColumn * 8,
-      pixelWidth: columnsWidth * 8,
-      pixelHeight: rowsHeight * (8 + rowGap),
+      pixelTop: row * (8 + rowGap),
+      pixelLeft: column * 8,
+      pixelWidth: width * 8,
+      pixelHeight: height * (8 + rowGap),
     );
 
     currentPosition
-      ..row = topRow
-      ..column = leftColumn;
+      ..row = row
+      ..column = column;
   }
 
-  /// Pokes a character defined by `data` to the terminal.
+  /// Pokes an 8-byte character defined by `data` to the terminal.
   void pokeCharacter({
     required int row,
     required int column,
     required List<int> data,
     String? color,
   }) {
-    if (data.length != 8) {
-      throw Exception("Character data must be of length 8.");
+    if (data.length < 8) {
+      data = [
+        ...data,
+        ...[for (final _ in Iterable.generate(8 - data.length)) 0]
+      ];
     }
+    if (data.length > 8) {
+      data = data.sublist(0, 8);
+    }
+
     color = color ?? defaultColor;
     screen.poke8Bit(
       position: (row * (8 + rowGap), column * 8),
@@ -518,17 +526,18 @@ class Terminal {
     );
   }
 
-  /// Throws an exception if the terminal is not ready for input.
+  /// Throws a TerminalInputException if the terminal is not ready for input.
   void _throwIfNotOkay() {
     if (!isInteractive) {
-      throw Exception("Terminal not interactive.");
+      throw TerminalInputException('Terminal not interactive.');
     }
     if (_state != State.ready) {
-      throw Exception("Terminal already awaiting input.");
+      throw TerminalInputException('Terminal already awaiting input.');
     }
   }
 
-  /// Waits for the user to input a key and then returns the result.
+  /// Waits for the user to input a key and then returns the result. Throws
+  /// a TerminalInputException if the terminal is not ready for input.
   Future<KeyboardData> inputKey() {
     _throwIfNotOkay();
     _state = State.awaitingKey;
@@ -536,6 +545,7 @@ class Terminal {
   }
 
   /// Waits for the user to input a mouse click and then returns the result.
+  /// Throws a TerminalInputException if the terminal is not ready for input.
   Future<MouseData> inputMouseClick() {
     _throwIfNotOkay();
     _state = State.awaitingMouseClick;
@@ -543,6 +553,7 @@ class Terminal {
   }
 
   /// Waits for the user to input a string and then returns the result.
+  /// Throws a TerminalInputException if the terminal is not ready for input.
   Future<String> input({
     String? prompt,
     int? row,
@@ -551,7 +562,7 @@ class Terminal {
     int length = 1,
   }) {
     _throwIfNotOkay();
-    prompt = prompt ?? "";
+    prompt = prompt ?? '';
     color = color ?? defaultColor;
     (row, column) = _wrapped(
       row ?? currentPosition.row,
@@ -562,7 +573,7 @@ class Terminal {
       ..column = column;
 
     output(
-      " " * (prompt.length + length),
+      ' ' * (prompt.length + length),
       newLineAfter: false,
     );
 

@@ -1,7 +1,7 @@
-import "dart:async" show Timer;
-import "dart:math" show Random, sin, cos, pi;
-import "package:web/web.dart" as web;
-import "package:old_school/old_school.dart";
+import 'dart:async' show Timer;
+import 'dart:math' show Random, sin, cos, pi;
+import 'package:web/web.dart' as web;
+import 'package:old_school/old_school.dart';
 
 final rand = Random();
 
@@ -12,7 +12,7 @@ class Bubble {
     pixelColumn = rand.nextInt(s.widthInPixels);
     theta = (2 * rand.nextDouble() - 1.0) * pi;
     speed = rand.nextDouble() * 3.0 + 1.0;
-    color = ["yellow", "white", "purple", "lime", "skyblue"][rand.nextInt(5)];
+    color = ['yellow', 'white', 'purple', 'lime', 'skyblue'][rand.nextInt(5)];
   }
   late int pixelRow, pixelColumn, radius;
   late double theta, speed;
@@ -46,12 +46,14 @@ void main() {
         widthInPixels: 250,
         pixelWidth: 2,
         pixelHeight: 2,
-        backgroundColor: "darkgray",
-        defaultColor: "white",
-        container: web.document.getElementById("circles")! as web.HTMLElement,
+        backgroundColor: 'darkgray',
+        defaultColor: 'white',
+        container: web.document.getElementById('circles')! as web.HTMLElement,
       ),
-      bubbles = [for (var _ = 0; _ < 10; _++) Bubble(screen)];
+      bubbles = [for (final _ in Iterable.generate(10)) Bubble(screen)];
   Timer.periodic(Duration(milliseconds: 100), (_) {
-    for (final bubble in bubbles) bubble.update(screen);
+    for (final bubble in bubbles) {
+      bubble.update(screen);
+    }
   });
 }

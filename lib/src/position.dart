@@ -13,11 +13,11 @@ class Position {
 
   /// The current row position.
   int get row => _row;
-  void set row(int value) => _row = value % rows;
+  set row(int value) => _row = value % rows;
 
   /// The current column position.
   int get column => _column;
-  void set column(int value) {
+  set column(int value) {
     if (value < 0) {
       _column = value;
       while (_column < 0) {
@@ -32,7 +32,7 @@ class Position {
 
   /// The character index starting from the top left corner.
   int get index => _row * columns + _column;
-  void set index(int value) {
+  set index(int value) {
     _row = (value ~/ columns) % rows;
     _column = value % columns;
   }

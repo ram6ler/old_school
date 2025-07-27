@@ -32,7 +32,7 @@ class MouseData {
   final bool pixelIsOn;
 
   @override
-  String toString() => """
+  String toString() => '''
                row: $row
             column: $column
          character: '$character'
@@ -41,5 +41,5 @@ class MouseData {
           pixelRow: $pixelRow
        pixelColumn: $pixelColumn
          pixelIsOn: $pixelIsOn
-    """;
+    ''';
 }

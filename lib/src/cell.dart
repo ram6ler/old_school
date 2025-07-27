@@ -3,8 +3,8 @@ class Cell {
   Cell({
     required this.row,
     required this.column,
-    this.character = " ",
-    this.color = "white",
+    this.character = ' ',
+    this.color = 'white',
   });
 
   /// The row the cell maps to in the terminal.
@@ -20,9 +20,9 @@ class Cell {
   String color;
 
   /// Copies data from another cell.
-  void copyValuesOf(Cell that) {
-    character = that.character;
-    color = that.color;
+  void copyValuesOf(Cell other) {
+    character = other.character;
+    color = other.color;
   }
 
   // Overriding hashCode and == so that a cell may potentially be added
