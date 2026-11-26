@@ -1,12 +1,11 @@
 import 'dart:math' show Random;
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
 import 'package:old_school/old_school.dart';
 
 void main() {
   final rand = Random(),
-      container =
-          web.document.getElementById('mouse_events')! as web.HTMLElement,
       display =
           web.document.getElementById('mouse_events_data')! as web.HTMLElement;
   void showInfo(Terminal t, MouseData d) =>
@@ -15,30 +14,34 @@ void main() {
   final t = Terminal(
     rows: 5,
     columns: 5,
-    container: container,
+    containerId: 'mouse_events',
     whenMouseEntersTerminal: (t, d) {
       display.children.add(
-          (web.document.createElement('p') as web.HTMLParagraphElement)
-            ..innerHTML = 'Enter!'.toJS);
+        (web.document.createElement('p') as web.HTMLParagraphElement)
+          ..innerHTML = 'Enter!'.toJS,
+      );
 
       showInfo(t, d);
     },
     whenMouseIsClicked: (t, d) {
       display.children.add(
-          (web.document.createElement('p') as web.HTMLParagraphElement)
-            ..innerHTML = 'Click!'.toJS);
+        (web.document.createElement('p') as web.HTMLParagraphElement)
+          ..innerHTML = 'Click!'.toJS,
+      );
       showInfo(t, d);
     },
     whenMouseIsMoved: (t, d) {
       display.children.add(
-          (web.document.createElement('p') as web.HTMLParagraphElement)
-            ..innerHTML = 'Move!'.toJS);
+        (web.document.createElement('p') as web.HTMLParagraphElement)
+          ..innerHTML = 'Move!'.toJS,
+      );
       showInfo(t, d);
     },
     whenMouseLeavesTerminal: (t, d) {
       display.children.add(
-          (web.document.createElement('p') as web.HTMLParagraphElement)
-            ..innerHTML = 'Exit!'.toJS);
+        (web.document.createElement('p') as web.HTMLParagraphElement)
+          ..innerHTML = 'Exit!'.toJS,
+      );
       showInfo(t, d);
     },
     scrolls: false,
@@ -54,18 +57,19 @@ void main() {
           character: String.fromCharCode(32 + rand.nextInt(50)),
         )
         ..setColor(
-            row: r,
-            column: c,
-            color: [
-              'red',
-              'lime',
-              'yellow',
-              'skyblue',
-              'lightgray',
-              'purple',
-              'orange',
-              'white'
-            ][rand.nextInt(8)]);
+          row: r,
+          column: c,
+          color: [
+            'red',
+            'lime',
+            'yellow',
+            'skyblue',
+            'lightgray',
+            'purple',
+            'orange',
+            'white',
+          ][rand.nextInt(8)],
+        );
     }
   }
 }

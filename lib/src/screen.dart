@@ -1,8 +1,11 @@
 import 'dart:js_interop';
 import 'dart:typed_data' show Uint32List;
 import 'dart:math' show min, max;
+
 import 'package:web/web.dart' as web;
-import 'sprite.dart' show Sprite, Mode, SpriteSize;
+
+import 'sprite.dart' show Sprite, SpriteSize;
+import 'mode.dart';
 
 /// A screen class that maps pixels to a wrapped canvas element, keeps track
 /// of which pixels have been set, and defines procedures for drawing shapes,
@@ -17,17 +20,17 @@ class Screen {
     required this.backgroundColor,
     required this.defaultColor,
     required web.HTMLElement container,
-  })  : _canvas = web.HTMLCanvasElement()
-          ..width = widthInPixels * pixelWidth
-          ..height = heightInPixels * pixelHeight,
-        _buffer = web.HTMLCanvasElement()
-          ..width = widthInPixels * pixelWidth
-          ..height = heightInPixels * pixelHeight,
-        _data = [
-          for (final _ in Iterable.generate(heightInPixels))
-            Uint32List(widthInPixels ~/ 32 + 1)
-        ],
-        _documentHasFocus = true {
+  }) : _canvas = web.HTMLCanvasElement()
+         ..width = widthInPixels * pixelWidth
+         ..height = heightInPixels * pixelHeight,
+       _buffer = web.HTMLCanvasElement()
+         ..width = widthInPixels * pixelWidth
+         ..height = heightInPixels * pixelHeight,
+       _data = [
+         for (final _ in Iterable.generate(heightInPixels))
+           Uint32List(widthInPixels ~/ 32 + 1),
+       ],
+       _documentHasFocus = true {
     web.document
       ..onfocus = (() {
         _documentHasFocus = true;
@@ -55,7 +58,7 @@ class Screen {
       ..style.margin = '0'
       ..style.width = 'fit-content'
       ..style.height = 'fit-content'
-      ..style.background = 'gray'
+      ..style.background = backgroundColor
       ..appendChild(_canvas);
 
     clear();
@@ -116,7 +119,7 @@ class Screen {
     ..drawImage(_buffer, 0, 0)
     ..restore();
 
-  /// Helper for turning the pixel at row `pixelRow` column `pixelColumn` off.
+  /// Helper for turning the pixel at row [pixelRow] column [pixelColumn] off.
   void _setPixelOff(
     int pixelRow,
     int pixelColumn,
@@ -149,15 +152,14 @@ class Screen {
       ..restore();
   }
 
-  /// Turns the pixel at row `pixelRow` column `pixelColumn` off.
+  /// Turns the pixel at row [pixelRow] column [pixelColumn] off.
   void setPixelOff({
     required int pixelRow,
     required int pixelColumn,
     bool wrap = false,
-  }) =>
-      _setPixelOff(pixelRow, pixelColumn, _canvas, wrap);
+  }) => _setPixelOff(pixelRow, pixelColumn, _canvas, wrap);
 
-  /// Helper for turning the pixel at row `pixelRow` column `pixelColumn` on.
+  /// Helper for turning the pixel at row [pixelRow] column [pixelColumn] on.
   void _setPixelOn(
     int pixelRow,
     int pixelColumn,
@@ -189,7 +191,7 @@ class Screen {
       ..restore();
   }
 
-  /// Turns the pixel at row `pixelRow` column `pixelColumn` on.
+  /// Turns the pixel at row [pixelRow] column [pixelColumn] on.
   void setPixelOn({
     required int pixelRow,
     required int pixelColumn,
@@ -198,11 +200,8 @@ class Screen {
   }) =>
       _setPixelOn(pixelRow, pixelColumn, color ?? defaultColor, _canvas, wrap);
 
-  /// Returns whether the pixel at row `pixelRow` column `pixelColumn` is on.
-  bool pixelIsOn({
-    required int pixelRow,
-    required int pixelColumn,
-  }) {
+  /// Returns whether the pixel at row [pixelRow] column [pixelColumn] is on.
+  bool pixelIsOn({required int pixelRow, required int pixelColumn}) {
     (pixelRow, pixelColumn) = _wrapped(pixelRow, pixelColumn);
     final (index, shift) = _findBit(pixelColumn);
     final bit = 1 << shift;
@@ -210,11 +209,12 @@ class Screen {
   }
 
   /// Clears rectangular region of pixels.
-  void clear(
-      {int pixelTop = 0,
-      int pixelLeft = 0,
-      int? pixelWidth,
-      int? pixelHeight}) {
+  void clear({
+    int pixelTop = 0,
+    int pixelLeft = 0,
+    int? pixelWidth,
+    int? pixelHeight,
+  }) {
     pixelWidth = pixelWidth ?? widthInPixels - pixelLeft;
     pixelHeight = pixelHeight ?? heightInPixels - pixelTop;
     _clearBuffer();
@@ -236,7 +236,7 @@ class Screen {
       pixelTop %= heightInPixels;
       pixelLeft %= widthInPixels;
       final bottom = min(pixelTop + pixelHeight.abs(), heightInPixels),
-          right = min(pixelLeft + pixelHeight.abs(), widthInPixels);
+          right = min(pixelLeft + pixelWidth.abs(), widthInPixels);
       for (var r = pixelTop; r < bottom; r++) {
         final pixelRow = r % heightInPixels;
         for (var c = pixelLeft; c < right; c++) {
@@ -248,17 +248,11 @@ class Screen {
     _copyBufferToCanvas();
   }
 
-  /// Returns the color of the pixel at row `pixelRow` column `pixelColumn`.
-  String getPixelColor(int pixelRow, int pixelColumn) => '#${[
-        for (final value in _canvas.context2D
-            .getImageData(
-                pixelColumn * pixelWidth, pixelRow * pixelHeight, 1, 1)
-            .data
-            .toDart)
-          value.toRadixString(16).padLeft(2, '0')
-      ].join('')}';
+  /// Returns the color of the pixel at row [pixelRow] column [pixelColumn].
+  String getPixelColor(int pixelRow, int pixelColumn) =>
+      '#${[for (final value in _canvas.context2D.getImageData(pixelColumn * pixelWidth, pixelRow * pixelHeight, 1, 1).data.toDart) value.toRadixString(16).padLeft(2, '0')].join('')}';
 
-  /// A horizontal reflection of the bits in `datum`.
+  /// A horizontal reflection of the bits in [datum].
   int _reflect(int datum, int bits) {
     var result = 0;
     for (var i = 0; i < bits; i++) {
@@ -292,7 +286,7 @@ class Screen {
               (pixelIsOn(pixelRow: pixelRow + r, pixelColumn: pixelColumn + c)
                       ? 1
                       : 0) <<
-                  (bits - 1 - c)
+                  (bits - 1 - c),
           ].fold(0, (a, b) => a | b);
 
       switch (mode) {
@@ -363,7 +357,7 @@ class Screen {
     if (updateBuffer) _copyBufferToCanvas();
   }
 
-  /// Pokes the data in `data` into the pixel memory of the screen.
+  /// Pokes [data] into the pixel memory of the screen.
   void poke8Bit({
     required (int pixelRow, int pixelColumn) position,
     required List<int> data,
@@ -377,7 +371,7 @@ class Screen {
     _poke(pixelRow, pixelColumn, data, color, 8, mode, true, reflected, wrap);
   }
 
-  /// Pokes the data in `data` into the pixel memory of the screen.
+  /// Pokes [data] into the pixel memory of the screen.
   void poke16Bit({
     required (int pixelRow, int pixelColumn) position,
     required List<int> data,
@@ -391,7 +385,7 @@ class Screen {
     _poke(pixelRow, pixelColumn, data, color, 16, mode, true, reflected, wrap);
   }
 
-  /// Pokes the data in `data` into the pixel memory of the screen.
+  /// Pokes [data] into the pixel memory of the screen.
   void poke32Bit({
     required (int pixelRow, int pixelColumn) position,
     required List<int> data,
@@ -405,7 +399,7 @@ class Screen {
     _poke(pixelRow, pixelColumn, data, color, 32, mode, true, reflected, wrap);
   }
 
-  /// Draws a `Sprite` instance to the screen.
+  /// Draws a [Sprite] instance to the screen.
   void drawSprite({
     required (int pixelRow, int pixelColumn) position,
     required Sprite sprite,
@@ -435,7 +429,7 @@ class Screen {
     _copyBufferToCanvas();
   }
 
-  /// Scrolls all pixels up by `pixels` pixels.
+  /// Scrolls all pixels up by [pixels] pixels.
   void shiftUp(int pixels) {
     pixels = pixels % heightInPixels;
     var r = 0;
@@ -509,7 +503,7 @@ class Screen {
   }
 
   /// Draws a line to the screen.
-  void line({
+  void drawLine({
     required (int pixelRow, int pixelColumn) from,
     required (int pixelRow, int pixelColumn) to,
     String? color,
@@ -520,7 +514,7 @@ class Screen {
   }
 
   /// Removes a line from the screen.
-  void deleteLine({
+  void removeLine({
     required (int pixelRow, int pixelColumn) from,
     required (int pixelRow, int pixelColumn) to,
     bool wrap = false,
@@ -560,7 +554,7 @@ class Screen {
   }
 
   /// Draws a circle to the screen.
-  void circle({
+  void drawCircle({
     required (int pixelRow, int pixelColumn) center,
     required int radius,
     String? color,
@@ -571,7 +565,7 @@ class Screen {
   }
 
   /// Removes a circle from the screen.
-  void deleteCircle({
+  void removeCircle({
     required (int pixelRow, int pixelColumn) center,
     required int radius,
     bool wrap = false,

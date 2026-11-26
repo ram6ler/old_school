@@ -1,4 +1,4 @@
-abstract class OldSchoolException {
+abstract class OldSchoolException implements Exception {
   final String message;
   OldSchoolException(this.message);
 
@@ -8,4 +8,8 @@ abstract class OldSchoolException {
 
 class TerminalInputException extends OldSchoolException {
   TerminalInputException(super.message);
+}
+
+class TerminalHandlerException extends OldSchoolException {
+  TerminalHandlerException(super.message);
 }

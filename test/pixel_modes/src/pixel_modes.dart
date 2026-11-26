@@ -1,13 +1,11 @@
 import 'package:old_school/old_school.dart';
-import 'package:web/web.dart' as web;
 
 void main() async {
   print('hello');
   final terminal = Terminal(
         rows: 28,
         columns: 24,
-        container:
-            web.document.getElementById('pixel_modes')! as web.HTMLElement,
+        containerId: 'pixel_modes',
         isInteractive: true,
         whenMouseIsClicked: (t, d) {
           print(d);
@@ -15,7 +13,8 @@ void main() async {
               pixelColumn = d.pixelColumn ~/ t.screen.pixelWidth;
           print(t.screen.getPixelColor(pixelRow, pixelColumn));
           print(
-              t.screen.pixelIsOn(pixelRow: pixelRow, pixelColumn: pixelColumn));
+            t.screen.pixelIsOn(pixelRow: pixelRow, pixelColumn: pixelColumn),
+          );
         },
       ),
       source = [

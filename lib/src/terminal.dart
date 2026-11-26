@@ -1,8 +1,11 @@
 import 'dart:async' show StreamController, Timer;
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
 import 'package:old_school/pixel_fonts/oak.dart' as font;
-import 'exceptions.dart' show TerminalInputException;
+
+import 'exceptions.dart' show TerminalHandlerException, TerminalInputException;
+import 'mode.dart';
 import 'screen.dart';
 import 'position.dart';
 import 'cell.dart';
@@ -10,30 +13,14 @@ import 'key_data.dart';
 import 'mouse_data.dart';
 
 /// The state of a terminal.
-///
-/// Possible states:
-///
-/// ```text
-/// ready
-/// awaitingKey
-/// awaitingString
-/// awaitingMouseClick
-///
-/// ```
-///
-enum State {
-  ready,
-  awaitingKey,
-  awaitingString,
-  awaitingMouseClick,
-}
+enum State { ready, awaitingKey, awaitingString, awaitingMouseClick }
 
 /// An old school terminal that can be displayed in an html document.
 class Terminal {
   Terminal({
     required this.rows,
     required this.columns,
-    required this.container,
+    required String containerId,
     this.rowGap = 2,
     this.scrolls = true,
     this.defaultColor = 'white',
@@ -48,51 +35,39 @@ class Terminal {
     void Function(Terminal, MouseData)? whenMouseLeavesTerminal,
     void Function(Terminal, KeyboardData)? whenKeyIsPressed,
     void Function(Terminal, KeyboardData)? whenKeyIsReleased,
-  })  : screen = Screen(
-          isInteractive: isInteractive,
-          heightInPixels: rows * (8 + rowGap),
-          widthInPixels: columns * 8,
-          pixelWidth: pixelWidth,
-          pixelHeight: pixelHeight,
-          backgroundColor: backgroundColor,
-          defaultColor: defaultColor,
-          container: container,
-        ),
-        _fontData = fontData ?? font.data,
-        _cells = [
-          for (var r = 0; r < rows; r++)
-            [
-              for (var c = 0; c < columns; c++)
-                Cell(
-                  row: r,
-                  column: c,
-                  color: defaultColor,
-                  character: ' ',
-                )
-            ]
-        ],
-        _cellsToBeUpdated = <Cell>{},
-        currentPosition = Position(rows, columns),
-        _startPosition = Position(rows, columns),
-        _endPosition = Position(rows, columns),
-        _inputBroadcaster = StreamController<String>.broadcast(),
-        _keyBroadcaster = StreamController<KeyboardData>.broadcast(),
-        _mouseBroadcaster = StreamController<MouseData>.broadcast(),
-        _state = State.ready {
+  }) : container = web.document.getElementById(containerId) as web.HTMLElement,
+       screen = Screen(
+         isInteractive: isInteractive,
+         heightInPixels: rows * (8 + rowGap),
+         widthInPixels: columns * 8,
+         pixelWidth: pixelWidth,
+         pixelHeight: pixelHeight,
+         backgroundColor: backgroundColor,
+         defaultColor: defaultColor,
+         container: web.document.getElementById(containerId) as web.HTMLElement,
+       ),
+       _fontData = fontData ?? font.data,
+       _cells = [
+         for (var r = 0; r < rows; r++)
+           [
+             for (var c = 0; c < columns; c++)
+               Cell(row: r, column: c, color: defaultColor, character: ' '),
+           ],
+       ],
+       _currentPosition = Position(rows, columns),
+       _startPosition = Position(rows, columns),
+       _endPosition = Position(rows, columns) {
     if (isInteractive) {
       MouseData getMouseData(web.MouseEvent event) {
-        final (pixelRow, pixelColumn) = screen
-            .offsetToPixel((event.offsetX.toInt(), event.offsetY.toInt()));
+        final (pixelRow, pixelColumn) = screen.offsetToPixel((
+          event.offsetX.toInt(),
+          event.offsetY.toInt(),
+        ));
+
         final row = pixelRow ~/ (8 + rowGap),
             column = pixelColumn ~/ 8,
-            character = getCharacter(
-              row: row,
-              column: column,
-            ),
-            color = getColor(
-              row: row,
-              column: column,
-            ),
+            character = getCharacter(row: row, column: column),
+            color = getColor(row: row, column: column),
             pixelIsOn = screen.pixelIsOn(
               pixelRow: pixelRow,
               pixelColumn: pixelColumn,
@@ -121,111 +96,108 @@ class Terminal {
         final position = Position(rows, columns)..index = _startPosition.index;
         return [
           for (; position.index < _endPosition.index; position.index++)
-            getCharacter(
-              row: position.row,
-              column: position.column,
-            )
+            getCharacter(row: position.row, column: position.column),
         ].join('');
       }
 
+      _whenKeyIsPressed = whenKeyIsPressed;
       container
         ..tabIndex = -1
         ..onfocus = (() {
-          if (isInteractive) {
-            screen.focus();
-          }
+          screen.focus();
         }).toJS
         ..onblur = (() {
-          if (isInteractive) {
-            screen.blur();
-          }
+          screen.blur();
         }).toJS
         ..onkeydown = ((web.KeyboardEvent event) {
           event.preventDefault();
           switch (_state) {
-            case State.ready:
-              if (whenKeyIsPressed != null) {
-                whenKeyIsPressed(
-                  this,
-                  getKeyboardData(event),
-                );
-              }
-            case State.awaitingKey:
+            case .ready:
+              _whenKeyIsPressed?.call(this, getKeyboardData(event));
+
+            case .awaitingKey:
               if (_keyBroadcaster.hasListener) {
                 _keyBroadcaster.add(getKeyboardData(event));
-                _state = State.ready;
+                _state = .ready;
               }
-            case State.awaitingString:
+            case .awaitingString:
               _hideCursor();
               switch (event.keyCode) {
                 case web.KeyCode.ENTER:
-                  if (_inputBroadcaster.hasListener) {
-                    _inputBroadcaster.add(getInputString().trim());
+                  if (_inputBroadcast.hasListener) {
+                    _inputBroadcast.add(getInputString().trim());
                     newLine();
-                    _state = State.ready;
+                    _state = .ready;
                   }
                 case web.KeyCode.BACKSPACE:
-                  if (currentPosition.index > _startPosition.index) {
-                    currentPosition.index--;
+                  if (_currentPosition.index > _startPosition.index) {
+                    _currentPosition.index--;
                     output(' ', newLineAfter: false);
-                    currentPosition.index--;
+                    _currentPosition.index--;
                   }
                 case _:
                   final key = event.key;
                   if (key.length == 1 &&
-                      currentPosition.index < _endPosition.index) {
+                      _currentPosition.index < _endPosition.index) {
                     output(key, newLineAfter: false);
                   }
               }
-            case State.awaitingMouseClick:
+            case .awaitingMouseClick:
               break;
           }
         }).toJS
         ..onclick = ((web.MouseEvent event) {
           event.preventDefault();
-          if (_state == State.awaitingMouseClick &&
-              _mouseBroadcaster.hasListener) {
+          if (_state == .awaitingMouseClick && _mouseBroadcaster.hasListener) {
             _mouseBroadcaster.add(getMouseData(event));
-            _state = State.ready;
+            _state = .ready;
           } else if (whenMouseIsClicked != null) {
             whenMouseIsClicked(this, getMouseData(event));
           }
         }).toJS;
 
-      if (whenMouseIsMoved != null) {
-        container.onmousemove = ((web.MouseEvent event) {
-          event.preventDefault();
-          whenMouseIsMoved(this, getMouseData(event));
-        }).toJS;
-      }
+      _whenMouseIsClicked = whenMouseIsClicked;
+      container.onmouseup = ((web.MouseEvent event) {
+        event.preventDefault();
+        _whenMouseIsClicked?.call(this, getMouseData(event));
+      }).toJS;
 
-      if (whenMouseEntersTerminal != null) {
-        container.onmouseenter = ((web.MouseEvent event) {
-          event.preventDefault();
-          whenMouseEntersTerminal(this, getMouseData(event));
-        }).toJS;
-      }
+      _whenMouseIsMoved = whenMouseIsMoved;
+      container.onmousemove = ((web.MouseEvent event) {
+        event.preventDefault();
+        _whenMouseIsMoved?.call(this, getMouseData(event));
+      }).toJS;
 
-      if (whenMouseLeavesTerminal != null) {
-        container.onmouseleave = ((web.MouseEvent event) {
-          event.preventDefault();
-          whenMouseLeavesTerminal(this, getMouseData(event));
-        }).toJS;
-      }
+      _whenMouseEntersTerminal = whenMouseEntersTerminal;
+      container.onmouseenter = ((web.MouseEvent event) {
+        event.preventDefault();
+        _whenMouseEntersTerminal?.call(this, getMouseData(event));
+      }).toJS;
 
-      if (whenKeyIsReleased != null) {
-        container.onkeyup = ((web.KeyboardEvent event) {
-          event.preventDefault();
-          whenKeyIsReleased(this, getKeyboardData(event));
-        }).toJS;
-      }
+      _whenMouseLeavesTerminal = whenMouseLeavesTerminal;
+      container.onmouseleave = ((web.MouseEvent event) {
+        event.preventDefault();
+        _whenMouseLeavesTerminal?.call(this, getMouseData(event));
+      }).toJS;
 
-      Timer.periodic(Duration(milliseconds: 300), (_) {
-        if (hasFocus && _state == State.awaitingString) {
-          if (_cursorIsShowing) {
-            _hideCursor();
+      _whenKeyIsReleased = whenKeyIsReleased;
+      container.onkeyup = ((web.KeyboardEvent event) {
+        event.preventDefault();
+        _whenKeyIsReleased?.call(this, getKeyboardData(event));
+      }).toJS;
+
+      final weakSelf = WeakReference(this);
+      Timer.periodic(Duration(milliseconds: 300), (timer) {
+        final self = weakSelf.target;
+        if (self == null) {
+          timer.cancel();
+          return;
+        }
+        if (self.hasFocus && self._state == .awaitingString) {
+          if (self._cursorIsShowing) {
+            self._hideCursor();
           } else {
-            _showCursor();
+            self._showCursor();
           }
         }
       });
@@ -260,7 +232,7 @@ class Terminal {
   late final Screen screen;
 
   /// The current position of the terminal's cursor.
-  final Position currentPosition;
+  final Position _currentPosition;
 
   /// Cursor constraints for when the user inputs strings.
   final Position _startPosition, _endPosition;
@@ -269,16 +241,94 @@ class Terminal {
   final bool scrolls;
 
   /// A broadcaster for string input from the user.
-  final StreamController<String> _inputBroadcaster;
+  final _inputBroadcast = StreamController<String>.broadcast();
 
   /// A broadcaster for key input from the user.
-  final StreamController<KeyboardData> _keyBroadcaster;
+  final _keyBroadcaster = StreamController<KeyboardData>.broadcast();
 
   /// A broadcaster for mouse input from the user.
-  final StreamController<MouseData> _mouseBroadcaster;
+  final _mouseBroadcaster = StreamController<MouseData>.broadcast();
+
+  void Function(Terminal, MouseData)? _whenMouseIsClicked;
+
+  /// A handler to deal with arbitrary mouse clicks.
+  set whenMouseIsClicked(void Function(Terminal, MouseData) handler) {
+    if (isInteractive) {
+      _whenMouseIsClicked = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
+
+  void Function(Terminal, MouseData)? _whenMouseIsMoved;
+
+  /// A handler to deal with arbitrary mouse movements.
+  set whenMouseIsMoved(void Function(Terminal, MouseData) handler) {
+    if (isInteractive) {
+      _whenMouseIsMoved = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
+
+  void Function(Terminal, MouseData)? _whenMouseEntersTerminal;
+
+  /// A handler to deal with the mouse entering the terminal space.
+  set whenMouseEntersTerminal(void Function(Terminal, MouseData) handler) {
+    if (isInteractive) {
+      _whenMouseEntersTerminal = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
+
+  void Function(Terminal, MouseData)? _whenMouseLeavesTerminal;
+
+  /// A handler to deal with the mouse leaving the terminal space.
+  set whenMouseLeavesTerminal(void Function(Terminal, MouseData) handler) {
+    if (isInteractive) {
+      _whenMouseLeavesTerminal = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
+
+  void Function(Terminal, KeyboardData)? _whenKeyIsPressed;
+
+  /// A handler to deal with arbitrary key presses.
+  set whenKeyIsPressed(void Function(Terminal, KeyboardData) handler) {
+    if (isInteractive) {
+      _whenKeyIsPressed = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
+
+  void Function(Terminal, KeyboardData)? _whenKeyIsReleased;
+
+  /// A handler to deal with arbitrary key releases.
+  set whenKeyIsReleased(void Function(Terminal, KeyboardData) handler) {
+    if (isInteractive) {
+      _whenKeyIsReleased = handler;
+    } else {
+      throw TerminalHandlerException(
+        'Cannot set handler on a non interactive terminal.',
+      );
+    }
+  }
 
   /// The input state of the terminal.
-  State _state;
+  var _state = State.ready;
 
   /// The data for each cell in the terminal.
   final List<List<Cell>> _cells;
@@ -297,7 +347,7 @@ class Terminal {
       (row % rows, column % columns);
 
   /// The cells that are scheduled for updating.
-  final Set<Cell> _cellsToBeUpdated;
+  final _cellsToBeUpdated = <Cell>{};
 
   /// The pixel data for the font.
   final Map<String, List<int>> _fontData;
@@ -313,9 +363,9 @@ class Terminal {
 
   /// Shows the blinking cursor.
   void _showCursor() {
-    pokeCharacter(
-      row: currentPosition.row,
-      column: currentPosition.column,
+    _pokeCursor(
+      row: _currentPosition.row,
+      column: _currentPosition.column,
       data: _cursorCharacter,
     );
     _cursorIsShowing = true;
@@ -324,17 +374,14 @@ class Terminal {
   /// Hides the blinking cursor.
   void _hideCursor() {
     _cellsToBeUpdated.add(
-      Cell(
-        row: currentPosition.row,
-        column: currentPosition.column,
-      ),
+      _cells[_currentPosition.row][_currentPosition.column],
     );
     _updateCells();
     _cursorIsShowing = false;
   }
 
   /// Updates the scheduled cells.
-  void _updateCells() {
+  void _updateCells([Mode? mode]) {
     for (final cell in _cellsToBeUpdated) {
       final pixelRow = cell.row * (8 + rowGap),
           pixelColumn = cell.column * 8,
@@ -346,21 +393,19 @@ class Terminal {
         position: (pixelRow, pixelColumn),
         data: data,
         color: cell.color,
+        mode: mode ?? .replace,
       );
     }
     _cellsToBeUpdated.clear();
   }
 
-  /// Returns the character at row `row`, column `column`.
-  String getCharacter({
-    required int row,
-    required int column,
-  }) {
+  /// Returns the character at row [row], column [column].
+  String getCharacter({required int row, required int column}) {
     (row, column) = _wrapped(row, column);
     return _cells[row][column].character;
   }
 
-  /// Updates the character data at row `row`, column `column`.
+  /// Updates the character data at row [row], column [column].
   void _setCharacter({
     required int row,
     required int column,
@@ -371,7 +416,7 @@ class Terminal {
     _cellsToBeUpdated.add(_cells[row][column]);
   }
 
-  /// Updates the character data at row `row`, column `column`.
+  /// Updates the character data at row [row], column [column].
   void setCharacter({
     required int row,
     required int column,
@@ -381,16 +426,13 @@ class Terminal {
     _updateCells();
   }
 
-  /// Returns the color at row `row`, column `column`.
-  String getColor({
-    required int row,
-    required int column,
-  }) {
+  /// Returns the color at row [row], column [column].
+  String getColor({required int row, required int column}) {
     (row, column) = _wrapped(row, column);
     return _cells[row][column].color;
   }
 
-  /// Updates the color data at row `row`, column `column`.
+  /// Updates the color data at row [row], column [column].
   void _setColor({
     required int row,
     required int column,
@@ -401,7 +443,7 @@ class Terminal {
     _cellsToBeUpdated.add(_cells[row][column]);
   }
 
-  /// Updates the color data at row `row`, column `column`.
+  /// Updates the color data at row [row], column [column].
   void setColor({
     required int row,
     required int column,
@@ -413,27 +455,29 @@ class Terminal {
 
   /// Moves the cursor to the beginning of the next row.
   void newLine() {
-    currentPosition.column = 0;
-    if (scrolls && currentPosition.row == rows - 1) {
+    _currentPosition.column = 0;
+    if (scrolls && _currentPosition.row == rows - 1) {
       scroll();
     } else {
-      currentPosition.row++;
+      _currentPosition.row++;
     }
   }
 
   /// Scrolls the terminal data up by a row.
   void scroll([int n = 1]) {
-    for (var r = 0; r < rows - 1; r++) {
-      for (var c = 0; c < columns; c++) {
-        _cells[r][c].copyValuesOf(_cells[r + 1][c]);
+    for (final _ in Iterable.generate(n)) {
+      for (var r = 0; r < rows - 1; r++) {
+        for (var c = 0; c < columns; c++) {
+          _cells[r][c].copyValuesOf(_cells[r + 1][c]);
+        }
       }
+      for (var c = 0; c < columns; c++) {
+        _cells[rows - 1][c]
+          ..character = ' '
+          ..color = defaultColor;
+      }
+      screen.shiftUp(8 + rowGap);
     }
-    for (var c = 0; c < columns; c++) {
-      _cells[rows - 1][c]
-        ..character = ' '
-        ..color = defaultColor;
-    }
-    screen.shiftUp(8 + rowGap);
   }
 
   /// Outputs text to the terminal.
@@ -442,18 +486,19 @@ class Terminal {
     int? row,
     int? column,
     String? color,
+    Mode? mode,
     bool newLineAfter = true,
   }) {
     (row, column) = _wrapped(
-      row ?? currentPosition.row,
-      column ?? currentPosition.column,
+      row ?? _currentPosition.row,
+      column ?? _currentPosition.column,
     );
-    currentPosition
+    _currentPosition
       ..row = row
       ..column = column;
     color = color ?? defaultColor;
     for (final character in text.split('')) {
-      (row, column) = (currentPosition.row, currentPosition.column);
+      (row, column) = (_currentPosition.row, _currentPosition.column);
       final cell = _cells[row][column];
       cell
         ..character = character
@@ -461,24 +506,19 @@ class Terminal {
       _cellsToBeUpdated.add(cell);
       if (scrolls && row == rows - 1 && column == columns - 1) {
         scroll();
-        currentPosition.row--;
+        _currentPosition.row--;
       }
-      currentPosition.column++;
+      _currentPosition.column++;
     }
-    _updateCells();
+    _updateCells(mode);
     if (newLineAfter) {
       newLine();
     }
   }
 
-  /// Clears the terminal over the region defined by `rectangle` if set;
+  /// Clears the terminal over the region defined by [rectangle] if set;
   /// otherwise clears the whole terminal.
-  void clear({
-    int row = 0,
-    int column = 0,
-    int? width,
-    int? height,
-  }) {
+  void clear({int row = 0, int column = 0, int? width, int? height}) {
     width = width ?? columns - column;
     height = height ?? rows - row;
     final bottom = row + height, right = column + width;
@@ -496,13 +536,13 @@ class Terminal {
       pixelHeight: height * (8 + rowGap),
     );
 
-    currentPosition
+    _currentPosition
       ..row = row
       ..column = column;
   }
 
-  /// Pokes an 8-byte character defined by `data` to the terminal.
-  void pokeCharacter({
+  /// Pokes an 8-byte character defined by [data] to the terminal.
+  void _pokeCursor({
     required int row,
     required int column,
     required List<int> data,
@@ -511,7 +551,7 @@ class Terminal {
     if (data.length < 8) {
       data = [
         ...data,
-        ...[for (final _ in Iterable.generate(8 - data.length)) 0]
+        ...[for (final _ in Iterable.generate(8 - data.length)) 0],
       ];
     }
     if (data.length > 8) {
@@ -531,7 +571,7 @@ class Terminal {
     if (!isInteractive) {
       throw TerminalInputException('Terminal not interactive.');
     }
-    if (_state != State.ready) {
+    if (_state != .ready) {
       throw TerminalInputException('Terminal already awaiting input.');
     }
   }
@@ -540,7 +580,7 @@ class Terminal {
   /// a TerminalInputException if the terminal is not ready for input.
   Future<KeyboardData> inputKey() {
     _throwIfNotOkay();
-    _state = State.awaitingKey;
+    _state = .awaitingKey;
     return _keyBroadcaster.stream.first;
   }
 
@@ -548,7 +588,7 @@ class Terminal {
   /// Throws a TerminalInputException if the terminal is not ready for input.
   Future<MouseData> inputMouseClick() {
     _throwIfNotOkay();
-    _state = State.awaitingMouseClick;
+    _state = .awaitingMouseClick;
     return _mouseBroadcaster.stream.first;
   }
 
@@ -565,17 +605,20 @@ class Terminal {
     prompt = prompt ?? '';
     color = color ?? defaultColor;
     (row, column) = _wrapped(
-      row ?? currentPosition.row,
-      column ?? currentPosition.column,
+      row ?? _currentPosition.row,
+      column ?? _currentPosition.column,
     );
-    currentPosition
+    _currentPosition
       ..row = row
       ..column = column;
 
-    output(
-      ' ' * (prompt.length + length),
-      newLineAfter: false,
-    );
+    if (scrolls && row == rows - 1) {
+      scroll();
+      row--;
+      _currentPosition.row = row;
+    }
+
+    output(' ' * (prompt.length + length), newLineAfter: false);
 
     if (prompt.isNotEmpty) {
       output(
@@ -587,17 +630,13 @@ class Terminal {
       );
     }
 
-    currentPosition
+    _currentPosition
       ..row = row
       ..column = column + prompt.length;
 
-    if (scrolls && currentPosition.row == rows - 1) {
-      scroll();
-      currentPosition.row--;
-    }
-    _startPosition.index = currentPosition.index;
+    _startPosition.index = _currentPosition.index;
     _endPosition.index = _startPosition.index + length;
-    _state = State.awaitingString;
-    return _inputBroadcaster.stream.first;
+    _state = .awaitingString;
+    return _inputBroadcast.stream.first;
   }
 }

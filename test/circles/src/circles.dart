@@ -1,5 +1,6 @@
 import 'dart:async' show Timer;
 import 'dart:math' show Random, sin, cos, pi;
+
 import 'package:web/web.dart' as web;
 import 'package:old_school/old_school.dart';
 
@@ -19,18 +20,14 @@ class Bubble {
   late String color;
 
   void update(Screen s) {
-    s.deleteCircle(
-      center: (pixelRow, pixelColumn),
-      radius: radius,
-      wrap: true,
-    );
+    s.removeCircle(center: (pixelRow, pixelColumn), radius: radius, wrap: true);
 
     pixelRow += (speed * sin(theta)).round();
     pixelRow %= s.heightInPixels;
     pixelColumn += (speed * cos(theta)).round();
     pixelColumn %= s.widthInPixels;
 
-    s.circle(
+    s.drawCircle(
       center: (pixelRow, pixelColumn),
       radius: radius,
       color: color,

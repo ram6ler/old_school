@@ -133,12 +133,6 @@ const verticalSingleRightDouble = '╞';
 /// Character: ╟
 const verticalDoubleRightSingle = '╟';
 
-/// Character: ◙
-const inverseWhiteCircle = '◙';
-
-/// Character: ○
-const whiteCircle = '○';
-
 /// Character: ☺
 const smileyFace = '☺';
 

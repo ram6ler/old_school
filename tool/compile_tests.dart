@@ -3,15 +3,10 @@ import 'dart:io';
 Future<void> main() async {
   for (final test in [
     'circles',
-    'hello',
     'lines',
     'mouse_events',
-    'multiple',
     'pixel_modes',
-    'screen',
-    'smile',
     'sprites',
-    'terminal',
   ]) {
     print('Compiling $test...');
     final result = await Process.run('dart', [

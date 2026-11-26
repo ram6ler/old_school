@@ -1,5 +1,12 @@
 # Change Log
 
+## 0.5.0
+
+- Put a README together.
+- Updated some of the method names to be more descriptive.
+- Used a lazy reference to end the cursor blinking timer when the Terminal is destroyed.
+
+
 ## 0.4.0
 
 - Some minor reorganization and housekeeping.

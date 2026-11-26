@@ -1,10 +1,10 @@
 name: old_school
 description: Add old-school terminals to your html documents.
-version: 0.4.0
+version: 0.5.0
 homepage: https://github.com/ram6ler/old_school
 
 environment:
-  sdk: ">=3.6.0 <4.0.0"
+  sdk: ">=3.14.0 < 4.0.0"
 dependencies:
   web: ^1.1.0
 dev_dependencies:

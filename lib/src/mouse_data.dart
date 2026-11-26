@@ -10,29 +10,30 @@ class MouseData {
     required this.pixelIsOn,
   });
 
-  /// The row of the cell associated with the keyboard event.
+  /// The row of the cell associated with the mouse event.
   final int row;
 
-  /// The column of the cell associated with the keyboard event.
+  /// The column of the cell associated with the mouse event.
   final int column;
 
-  /// The character of the cell associated with the keyboard event.
+  /// The character of the cell associated with the mouse event.
   final String character;
 
-  /// The color of the cell associated with the keyboard event.
+  /// The color of the cell associated with the mouse event.
   final String color;
 
-  /// The row of the terminal pixel associated with the keyboard event.
+  /// The row of the terminal pixel associated with the mouse event.
   final int pixelRow;
 
-  /// The column of the terminal pixel associated with the keyboard event.
+  /// The column of the terminal pixel associated with the mouse event.
   final int pixelColumn;
 
-  /// Whether the pixel associated with the keyboard event is set.
+  /// Whether the pixel associated with the mouse event is set.
   final bool pixelIsOn;
 
   @override
-  String toString() => '''
+  String toString() =>
+      '''
                row: $row
             column: $column
          character: '$character'

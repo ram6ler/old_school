@@ -3,37 +3,36 @@
 ## Hello, world
 
 ```dart
-import "package:web/web.dart" as web;
 import 'package:old_school/old_school.dart';
 
-main() async {
+void main() async {
   final terminal = Terminal(
     rows: 25,
     columns: 40,
-    container: web.document.getElementById("hello")! as web.HTMLElement,
+    containerId: 'container',
   );
-  terminal.output("Hello, world!");
-  final response = await terminal.input(
-    prompt: "What is your name? ",
+
+  final name = await terminal.input(
+    prompt: 'What is your name? ', 
     length: 20,
   );
-  terminal.output("Hello, $response!");
+
+  terminal.output('Hello, $name!');
 }
 ```
 
-![A terminal running hello, world!](pics/hello.gif)
+![A terminal running hello, world!](../pics/hello.gif)
 
 ## Smile
 
 ```dart
-import "package:web/web.dart" as web;
 import 'package:old_school/old_school.dart';
 
 main() async {
   final terminal = Terminal(
         rows: 20,
         columns: 20,
-        container: web.document.getElementById("smile")! as web.HTMLElement,
+        containerId: 'smile',
         rowGap: 0,
       ),
       smile = [
@@ -68,7 +67,7 @@ main() async {
 }
 ```
 
-![A bunch of smiling faces.](pics/smile.png)
+![A bunch of smiling faces.](../pics/smile.png)
 
 ## Demos
 
