@@ -306,6 +306,12 @@ A Sokoban clone demonstrating use of the `Sprite` class.
   
 [![](pics/mother_hen.gif)](https://ram6ler.github.io/old_school_demos/sokoban.html)
 
+### Little Man Computer
+
+An implementation of the *Little Man Computer* often used in education as an introduction to the machine instruction cycle and assembly programming.
+
+![](pics/little.png)
+
 ### Stuck in a Rut
 
 A YouTube walkthrough of a USA Computer Olympiad contest problem; Old School to create the animated problem simulations. 

@@ -1,7 +1,11 @@
 name: old_school
-description: Add old-school terminals to your html documents.
+description: A package for when you just have to have an old school terminal embedded in your html document.
 version: 0.5.0
 homepage: https://github.com/ram6ler/old_school
+
+topics:
+  - terminal
+  - game-engine
 
 environment:
   sdk: ">=3.14.0 < 4.0.0"
