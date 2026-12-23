@@ -310,7 +310,7 @@ A Sokoban clone demonstrating use of the `Sprite` class.
 
 An implementation of the *Little Man Computer* often used in education as an introduction to the machine instruction cycle and assembly programming, demonstrating interaction between Old School and other DOM elements.
 
-![](pics/little.png)
+[![](pics/little.png)](https://ram6ler.github.io/old_school_demos/sokoban.html)
 
 ### Stuck in a Rut
 
